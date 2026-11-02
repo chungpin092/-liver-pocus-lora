@@ -1,31 +1,42 @@
 # Liver POCUS LoRA Model
 
-This repository contains a fine-tuned Stable Diffusion LoRA model specifically trained on Point-of-Care Ultrasound (POCUS) liver images. 
-It enables the generation of highly realistic and medically accurate ultrasound images of the liver based on text prompts.
+This repository contains a LoRA fine-tuned on Point-of-Care Ultrasound (POCUS) liver images.
+It generates liver ultrasound images from text prompts, and the same weights are used by `anomaly_map.py` to localize suspected hemorrhage (see `HEMORRHAGE_DIFF_MAP.md`).
 
 ## 📊 Model Information
-- **Base Model**: runwayml/stable-diffusion-v1-5
-- **Dataset**: ~94k augmented liver ultrasound images
-- **Training Steps**: 70,500 steps (Max checkpoint)
-- **Model Size**: ~3.2 MB (`pytorch_lora_weights.safetensors`)
+`pytorch_lora_weights.safetensors` is the final **V3** model. Details are taken from `training_report_dashboard.html`.
+
+- **Base Model**: Realistic Vision V5.1 (`stablediffusionapi/realistic-vision-v51`, Stable Diffusion 1.5 architecture)
+- **Fine-tuning**: DreamBooth + LoRA, rank 32, text encoder trained
+- **Resolution**: 512 × 512
+- **Training Steps**: 120,000 (checkpoint every 500 steps)
+- **Dataset**: 94,320 training / 11,796 test images (augmented liver ultrasound)
+- **Hyperparameters**: learning rate 1e-4 (constant), effective batch size 8 (2 × 4 gradient accumulation), FP16
+- **Hardware**: NVIDIA RTX A4500 (20 GB), 48 h 26 min (2026-09-10 to 2026-09-12)
+- **Model Size**: 33.38 MB
+
+### Model Versions
+| Version | Base model | Resolution | Steps | Text encoder |
+| --- | --- | --- | --- | --- |
+| V1 | Stable Diffusion 1.5 | 256 px | 94K | No |
+| V2 | Realistic Vision V5.1 | 256 px | 120K | No |
+| V3 (this file) | Realistic Vision V5.1 | 512 px | 120K | Yes |
 
 ## 📏 Evaluation Metrics
-We evaluated the generated images using standard generative AI metrics.
 
-### CLIP Score Evaluation
-The model was tested by generating 50 images with the prompt: 
+### CLIP Score (V1)
+These scores were measured on **V1**, not on the V3 weights in this repository. Each was computed on 50 images generated with the prompt:
 > *"a photo of liver, normal healthy liver, uniform echogenicity, smooth homogenous texture, clear liver margins, high quality, highly detailed medical ultrasound image"*
 
-- **Average CLIP Score (Logit)**: `27.4660`
-- **Average Cosine Similarity**: `0.2747`
+| Metric | Model | Image folder | Logit | Cosine similarity |
+| --- | --- | --- | --- | --- |
+| CLIP (`openai/clip-vit-base-patch32`) | V1, checkpoint-70500 | `generated_70k_samples` | 27.4660 | 0.2747 |
+| PubMed-CLIP (`flaviagiammarino/pubmed-clip-vit-base-patch32`) | V1, epoch 8 | `generated_epoch8_samples` | 27.0446 | 0.2704 |
 
-### 🩺 Ultrasound-Specific Medical CLIP Score
-To ensure the model is evaluated with clinical terminology comprehension, we also tested the generated images using **PubMed-CLIP** (`flaviagiammarino/pubmed-clip-vit-base-patch32`), a model specifically trained on medical images and papers.
+The two scores come from different image folders, so they are not a like-for-like comparison. CLIP score measures how well an image matches its text prompt; it does not measure realism or diversity.
 
-- **Average Medical CLIP Score (Logit)**: `27.0446`
-- **Average Medical Cosine Similarity**: `0.2704`
-
-*Note: A Medical Cosine Similarity of >0.27 is an exceptional score. Medical CLIP embeddings are highly specialized across diverse modalities (CT, MRI, Ultrasound, Pathology). Achieving this score indicates that the model successfully translates complex ultrasound-specific text prompts (e.g., "uniform echogenicity") into anatomically and radiologically correct image features without mode collapse. This model was trained for 8 Epochs (94,000 steps) at Rank 32 to maximize capacity.*
+### V3
+The training dashboard reports a PubMed-CLIP similarity of 0.8336 for V3, against a real-vs-real baseline of 0.8938. This is a different measurement from the text–image scores above and should not be compared with them directly.
 
 ## 🚀 How to Use
 
@@ -35,15 +46,19 @@ Make sure you have `diffusers` and `torch` installed:
 pip install diffusers transformers accelerate torch
 ```
 
-### Inference Code
-You can use the provided `generate_liver.py` script or run the following Python code:
+### Generate images
+```bash
+python generate_liver.py --output_dir generated_samples --num_images 50
+```
+Run `python generate_liver.py --help` for all options. The LoRA must be loaded onto the base model it was trained with; `--base_model` overrides the default.
 
+### Inference Code
 ```python
 import torch
 from diffusers import StableDiffusionPipeline
 
-# 1. Load the base model
-model_id = "runwayml/stable-diffusion-v1-5"
+# 1. Load the base model the LoRA was trained on
+model_id = "stablediffusionapi/realistic-vision-v51"
 pipe = StableDiffusionPipeline.from_pretrained(model_id, torch_dtype=torch.float16)
 
 # 2. Load the LoRA weights from this repository
@@ -69,9 +84,12 @@ image.save("generated_liver.png")
 ```
 
 ## 📁 Repository Structure
-- `pytorch_lora_weights.safetensors`: The trained LoRA model weights.
-- `generate_liver.py`: Sample script to generate images using the model.
-- `compute_clip_score.py`: Evaluation script used to calculate the CLIP metrics.
+- `pytorch_lora_weights.safetensors`: V3 LoRA weights.
+- `generate_liver.py`: Batch image generation.
+- `compute_clip_score.py`, `compute_medical_clip_score.py`: CLIP and PubMed-CLIP scoring.
+- `anomaly_map.py`, `evaluate_anomaly.py`, `run_anomaly.bat`: Hemorrhage localization with anomaly maps and its evaluation (see `HEMORRHAGE_DIFF_MAP.md`).
+- `training_report_dashboard.html`: Training report (metrics, loss curves, samples, version history).
+- `launch_tensorboard.ps1`: Opens the V3 training logs in TensorBoard.
 
 ## 📝 Disclaimer
 This model is intended for educational and research purposes only. It is not intended for clinical diagnosis, patient care, or real-world medical decision making.
