@@ -20,19 +20,20 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
-# 若 runwayml 的路徑下載不到，可改成 "stable-diffusion-v1-5/stable-diffusion-v1-5"
-BASE_MODEL = "runwayml/stable-diffusion-v1-5"
+# repo 內的 pytorch_lora_weights.safetensors 是 V3（Realistic Vision V5.1 + LoRA，512px），
+# 基礎模型必須和訓練時相同；用 V1 權重時改 --base_model stable-diffusion-v1-5/stable-diffusion-v1-5
+BASE_MODEL = "stablediffusionapi/realistic-vision-v51"
 PROMPT = "a photo of liver, normal healthy liver, uniform echogenicity, smooth homogenous texture, clear liver margins, high quality, highly detailed medical ultrasound image"
 NEGATIVE_PROMPT = "hemorrhage, bleeding, cysts, tumors, lesions, shadows, medical anomaly, blurry, text, artifacts, low resolution"
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff")
 
 
-def load_pipe(lora_path):
+def load_pipe(lora_path, base_model=BASE_MODEL):
     import torch
     from diffusers import StableDiffusionImg2ImgPipeline
 
     pipe = StableDiffusionImg2ImgPipeline.from_pretrained(
-        BASE_MODEL, torch_dtype=torch.float16, safety_checker=None
+        base_model, torch_dtype=torch.float16, safety_checker=None
     )
     pipe.load_lora_weights(lora_path)
     pipe.set_progress_bar_config(disable=True)
@@ -144,6 +145,7 @@ def main():
     p.add_argument("--output_dir", required=True)
     p.add_argument("--mask_dir", default=None, help="標註資料夾，檔名（不含副檔名）需與影像相同，白=出血")
     p.add_argument("--lora", default="./pytorch_lora_weights.safetensors")
+    p.add_argument("--base_model", default=BASE_MODEL, help="LoRA 訓練時用的基礎模型（HuggingFace ID 或本機路徑）")
     p.add_argument("--strength", type=float, default=0.4)
     p.add_argument("--n_seeds", type=int, default=5)
     p.add_argument("--blur_sigma", type=float, default=4.0)
@@ -155,7 +157,7 @@ def main():
         raise SystemExit(f"{args.input_dir} 裡找不到影像")
 
     os.makedirs(args.output_dir, exist_ok=True)
-    pipe = load_pipe(args.lora)
+    pipe = load_pipe(args.lora, args.base_model)
     seeds = list(range(args.n_seeds))
 
     rows, id_rows = [], []
