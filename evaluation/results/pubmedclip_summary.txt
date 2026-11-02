@@ -1,0 +1,12 @@
+PubMedCLIP (flaviagiammarino/pubmed-clip-vit-base-patch32) Score | ckpt 120000 | 512x512 | N=500
+mean=26.7682  std=1.6433  min=20.7198  max=30.4059  median=26.8993
+
+Reference - real training images (dataset_split/train, random 500 of 94320, sample seed 42, same prompt):
+mean=27.5100  std=0.9006  min=24.7878  max=29.7920
+
+GEN  N=500 mean=26.7682 95%CI=[26.6238, 26.9126]
+REAL N=500 mean=27.5100 95%CI=[27.4309, 27.5891]
+DIFF gen-real=-0.7418 95%CI=[-0.9063, -0.5773] Welch t=-8.852 df=774.0 p=5.795e-18
+Mann-Whitney U p=1.858e-15
+Cohen d=-0.560
+REAL 95% range=[25.6353, 29.1865]  GEN inside=73.8%  below=21.0%  above=5.2%
