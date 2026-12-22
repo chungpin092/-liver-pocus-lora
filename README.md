@@ -160,7 +160,7 @@ image.save("generated_liver.png")
 - `evaluation/ci_stats.py`: 95% confidence intervals, significance tests and yield vs. real images.
 - `evaluation/results/`: Evaluation results for checkpoint-120000.
 - `evaluation/hemorrhage_fid_kid/`: FID / KID and PubMedCLIP Score of the hemorrhage models (6000 vs. 10000 steps) against real hemorrhage frames.
-- `compute_clip_score.py`, `compute_medical_clip_score.py`: Earlier evaluation scripts (used for the previous SD 1.5 model's 50-image evaluation).
+- `compute_clip_score.py`, `compute_medical_clip_score.py`: Earlier evaluation scripts (used for the previous SD 1.5 model's 50-image evaluation). Pass the image folder as an argument, e.g. `python compute_clip_score.py generated/` (optional `--prompt "..."`).
 
 ## 📝 Disclaimer
 This model is intended for educational and research purposes only. It is not intended for clinical diagnosis, patient care, or real-world medical decision making.
