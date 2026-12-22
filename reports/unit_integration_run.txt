@@ -1,0 +1,74 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.20, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\AlanLab\Miniconda3\envs\pocus\python.exe
+rootdir: C:\Users\AlanLab\Downloads\liver\software_testing
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 41 items / 6 deselected / 35 selected
+
+tests/test_functional_dashboard.py::test_ft01_page_loads_with_title PASSED [  2%]
+tests/test_functional_dashboard.py::test_ft02_no_javascript_errors PASSED [  5%]
+tests/test_functional_dashboard.py::test_ft03_all_sections_present PASSED [  8%]
+tests/test_functional_dashboard.py::test_ft04_loss_chart_rendered PASSED [ 11%]
+tests/test_functional_dashboard.py::test_ft05_tab_switch_to_average PASSED [ 14%]
+tests/test_functional_dashboard.py::test_ft06_tab_switch_back_to_raw PASSED [ 17%]
+tests/test_functional_dashboard.py::test_ft07_all_images_decode PASSED   [ 20%]
+tests/test_functional_dashboard.py::test_ft08_checkpoint_table_has_240_rows PASSED [ 22%]
+tests/test_functional_dashboard.py::test_ft09_mobile_viewport_no_horizontal_overflow FAILED [ 25%]
+tests/test_integration_data.py::test_normal_split_has_no_leakage PASSED  [ 28%]
+tests/test_integration_data.py::test_normal_split_counts PASSED          [ 31%]
+tests/test_integration_data.py::test_every_train_image_has_four_versions PASSED [ 34%]
+tests/test_integration_data.py::test_hemorrhage_split_by_video PASSED    [ 37%]
+tests/test_integration_data.py::test_hemorrhage_frame_counts PASSED      [ 40%]
+tests/test_integration_data.py::test_repo_lora_weights_are_valid PASSED  [ 42%]
+tests/test_integration_data.py::test_sd35_checkpoints_complete[1000] PASSED [ 45%]
+tests/test_integration_data.py::test_sd35_checkpoints_complete[9000] PASSED [ 48%]
+tests/test_integration_data.py::test_sd35_checkpoints_complete[14000] PASSED [ 51%]
+tests/test_integration_data.py::test_generated500_scores_complete PASSED [ 54%]
+tests/test_integration_data.py::test_readme_summary_matches_csv PASSED   [ 57%]
+tests/test_integration_data.py::test_generation_settings_match_readme PASSED [ 60%]
+tests/test_integration_data.py::test_sd35_eval_outputs_present PASSED    [ 62%]
+tests/test_unit_ci_stats.py::test_mean_and_ci_match_scipy PASSED         [ 65%]
+tests/test_unit_ci_stats.py::test_welch_p_value_matches_scipy PASSED     [ 68%]
+tests/test_unit_ci_stats.py::test_yield_inside_real_range PASSED         [ 71%]
+tests/test_unit_ci_stats.py::test_identical_samples_no_difference PASSED [ 74%]
+tests/test_unit_ci_stats.py::test_missing_column_fails PASSED            [ 77%]
+tests/test_unit_scoring.py::test_features_passes_tensor_through PASSED   [ 80%]
+tests/test_unit_scoring.py::test_features_reads_pooler_output PASSED     [ 82%]
+tests/test_unit_scoring.py::test_clip_score_formula[0.28-28.0] PASSED    [ 85%]
+tests/test_unit_scoring.py::test_clip_score_formula[0.0-0.0] PASSED      [ 88%]
+tests/test_unit_scoring.py::test_clip_score_formula[-0.3-0.0] PASSED     [ 91%]
+tests/test_unit_scoring.py::test_clip_score_formula[1.0-100.0] PASSED    [ 94%]
+tests/test_unit_scoring.py::test_saved_scores_follow_formula PASSED      [ 97%]
+tests/test_unit_scoring.py::test_prompt_is_the_generation_prompt PASSED  [100%]
+
+================================== FAILURES ===================================
+______________ test_ft09_mobile_viewport_no_horizontal_overflow _______________
+
+page = <Page url='file:///C:/Users/AlanLab/Documents/GitHub/liver-pocus-lora/training_report_dashboard.html'>
+
+    def test_ft09_mobile_viewport_no_horizontal_overflow(page):
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.reload(wait_until="networkidle")
+        overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        page.screenshot(path=os.path.join(SHOTS, "ft09_mobile.png"))
+        page.set_viewport_size({"width": 1400, "height": 900})
+>       assert overflow <= 0, f"page is {overflow}px wider than a 390px phone screen"
+E       AssertionError: page is 196px wider than a 390px phone screen
+E       assert 196 <= 0
+
+tests\test_functional_dashboard.py:81: AssertionError
+============================== warnings summary ===============================
+..\..\..\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\AlanLab\Downloads\liver\software_testing\reports\junit_unit_integration.xml -
+=========================== short test summary info ===========================
+FAILED tests/test_functional_dashboard.py::test_ft09_mobile_viewport_no_horizontal_overflow
+=========== 1 failed, 34 passed, 6 deselected, 1 warning in 21.64s ============
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

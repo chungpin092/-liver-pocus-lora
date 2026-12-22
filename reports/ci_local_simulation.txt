@@ -1,0 +1,37 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.20, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\AlanLab\Miniconda3\envs\pocus\python.exe
+rootdir: C:\Users\AlanLab\Downloads\liver\software_testing
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 41 items / 24 deselected / 17 selected
+
+tests/test_integration_data.py::test_repo_lora_weights_are_valid PASSED  [  5%]
+tests/test_integration_data.py::test_generated500_scores_complete PASSED [ 11%]
+tests/test_integration_data.py::test_readme_summary_matches_csv PASSED   [ 17%]
+tests/test_integration_data.py::test_generation_settings_match_readme PASSED [ 23%]
+tests/test_unit_ci_stats.py::test_mean_and_ci_match_scipy PASSED         [ 29%]
+tests/test_unit_ci_stats.py::test_welch_p_value_matches_scipy PASSED     [ 35%]
+tests/test_unit_ci_stats.py::test_yield_inside_real_range PASSED         [ 41%]
+tests/test_unit_ci_stats.py::test_identical_samples_no_difference PASSED [ 47%]
+tests/test_unit_ci_stats.py::test_missing_column_fails PASSED            [ 52%]
+tests/test_unit_scoring.py::test_features_passes_tensor_through PASSED   [ 58%]
+tests/test_unit_scoring.py::test_features_reads_pooler_output PASSED     [ 64%]
+tests/test_unit_scoring.py::test_clip_score_formula[0.28-28.0] PASSED    [ 70%]
+tests/test_unit_scoring.py::test_clip_score_formula[0.0-0.0] PASSED      [ 76%]
+tests/test_unit_scoring.py::test_clip_score_formula[-0.3-0.0] PASSED     [ 82%]
+tests/test_unit_scoring.py::test_clip_score_formula[1.0-100.0] PASSED    [ 88%]
+tests/test_unit_scoring.py::test_saved_scores_follow_formula PASSED      [ 94%]
+tests/test_unit_scoring.py::test_prompt_is_the_generation_prompt PASSED  [100%]
+
+============================== warnings summary ===============================
+..\..\..\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================ 17 passed, 24 deselected, 1 warning in 16.20s ================
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

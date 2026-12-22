@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="9" time="10.473" timestamp="2026-12-22T12:59:46.350292+08:00" hostname="DESKTOP-1QB4JF4"><testcase classname="tests.test_functional_dashboard" name="test_ft01_page_loads_with_title" time="8.097" /><testcase classname="tests.test_functional_dashboard" name="test_ft02_no_javascript_errors" time="0.001" /><testcase classname="tests.test_functional_dashboard" name="test_ft03_all_sections_present" time="0.027" /><testcase classname="tests.test_functional_dashboard" name="test_ft04_loss_chart_rendered" time="0.013" /><testcase classname="tests.test_functional_dashboard" name="test_ft05_tab_switch_to_average" time="0.487" /><testcase classname="tests.test_functional_dashboard" name="test_ft06_tab_switch_back_to_raw" time="0.046" /><testcase classname="tests.test_functional_dashboard" name="test_ft07_all_images_decode" time="0.005" /><testcase classname="tests.test_functional_dashboard" name="test_ft08_checkpoint_table_has_240_rows" time="0.007" /><testcase classname="tests.test_functional_dashboard" name="test_ft09_mobile_viewport_no_horizontal_overflow" time="0.982"><failure message="AssertionError: page is 196px wider than a 390px phone screen&#10;assert 196 &lt;= 0">page = &lt;Page url='file:///C:/Users/AlanLab/Documents/GitHub/liver-pocus-lora/training_report_dashboard.html'&gt;
+
+    def test_ft09_mobile_viewport_no_horizontal_overflow(page):
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.reload(wait_until="networkidle")
+        overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        page.screenshot(path=os.path.join(SHOTS, "ft09_mobile.png"))
+        page.set_viewport_size({"width": 1400, "height": 900})
+&gt;       assert overflow &lt;= 0, f"page is {overflow}px wider than a 390px phone screen"
+E       AssertionError: page is 196px wider than a 390px phone screen
+E       assert 196 &lt;= 0
+
+tests\test_functional_dashboard.py:81: AssertionError</failure></testcase></testsuite></testsuites>
