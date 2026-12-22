@@ -1,0 +1,45 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.20, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\AlanLab\Miniconda3\envs\pocus\python.exe
+rootdir: C:\Users\AlanLab\Downloads\liver\software_testing
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 9 items
+
+tests/test_functional_dashboard.py::test_ft01_page_loads_with_title PASSED [ 11%]
+tests/test_functional_dashboard.py::test_ft02_no_javascript_errors PASSED [ 22%]
+tests/test_functional_dashboard.py::test_ft03_all_sections_present PASSED [ 33%]
+tests/test_functional_dashboard.py::test_ft04_loss_chart_rendered PASSED [ 44%]
+tests/test_functional_dashboard.py::test_ft05_tab_switch_to_average PASSED [ 55%]
+tests/test_functional_dashboard.py::test_ft06_tab_switch_back_to_raw PASSED [ 66%]
+tests/test_functional_dashboard.py::test_ft07_all_images_decode PASSED   [ 77%]
+tests/test_functional_dashboard.py::test_ft08_checkpoint_table_has_240_rows PASSED [ 88%]
+tests/test_functional_dashboard.py::test_ft09_mobile_viewport_no_horizontal_overflow FAILED [100%]
+
+================================== FAILURES ===================================
+______________ test_ft09_mobile_viewport_no_horizontal_overflow _______________
+
+page = <Page url='file:///C:/Users/AlanLab/Documents/GitHub/liver-pocus-lora/training_report_dashboard.html'>
+
+    def test_ft09_mobile_viewport_no_horizontal_overflow(page):
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.reload(wait_until="networkidle")
+        overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+        page.screenshot(path=os.path.join(SHOTS, "ft09_mobile.png"))
+        page.set_viewport_size({"width": 1400, "height": 900})
+>       assert overflow <= 0, f"page is {overflow}px wider than a 390px phone screen"
+E       AssertionError: page is 196px wider than a 390px phone screen
+E       assert 196 <= 0
+
+tests\test_functional_dashboard.py:81: AssertionError
+============================== warnings summary ===============================
+..\..\..\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\AlanLab\Downloads\liver\software_testing\reports\junit_functional.xml -
+=========================== short test summary info ===========================
+FAILED tests/test_functional_dashboard.py::test_ft09_mobile_viewport_no_horizontal_overflow
+=================== 1 failed, 8 passed, 1 warning in 10.50s ===================

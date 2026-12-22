@@ -1,0 +1,14 @@
+compute_clip_score.py:10:121: E501 Line too long (175 > 120)
+compute_clip_score.py:32:1: W293 [*] Blank line contains whitespace
+compute_clip_score.py:39:1: W293 [*] Blank line contains whitespace
+compute_medical_clip_score.py:10:121: E501 Line too long (175 > 120)
+compute_medical_clip_score.py:15:121: E501 Line too long (121 > 120)
+compute_medical_clip_score.py:16:121: E501 Line too long (149 > 120)
+compute_medical_clip_score.py:35:1: W293 [*] Blank line contains whitespace
+compute_medical_clip_score.py:40:1: W293 [*] Blank line contains whitespace
+evaluation\ci_stats.py:11:64: SIM115 Use a context manager for opening files
+evaluation\ci_stats.py:12:65: SIM115 Use a context manager for opening files
+evaluation\score_pubmedclip.py:60:21: B905 `zip()` without an explicit `strict=` parameter
+generate_liver.py:24:121: E501 Line too long (175 > 120)
+Found 12 errors.
+[*] 4 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).

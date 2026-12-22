@@ -1,0 +1,184 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.20, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\AlanLab\Miniconda3\envs\pocus\python.exe
+rootdir: C:\Users\AlanLab\Downloads\liver\software_testing
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 6 items
+
+tests/test_system_e2e.py::test_st01_normal_model_generates_512_grayscale PASSED [ 16%]
+tests/test_system_e2e.py::test_st02_same_seed_is_reproducible PASSED     [ 33%]
+tests/test_system_e2e.py::test_st03_different_seeds_differ PASSED        [ 50%]
+tests/test_system_e2e.py::test_st04_normal_images_score_like_real FAILED [ 66%]
+tests/test_system_e2e.py::test_st05_lora_beats_base_model FAILED         [ 83%]
+tests/test_system_e2e.py::test_st06_sd35_dit_hemorrhage_model FAILED     [100%]
+
+================================== FAILURES ===================================
+___________________ test_st04_normal_images_score_like_real ___________________
+
+normal_pipe = StableDiffusionPipeline {
+  "_class_name": "StableDiffusionPipeline",
+  "_diffusers_version": "0.37.1",
+  "_name_or_pa... ],
+  "unet": [
+    "diffusers",
+    "UNet2DConditionModel"
+  ],
+  "vae": [
+    "diffusers",
+    "AutoencoderKL"
+  ]
+}
+
+clip = <function clip.<locals>.score at 0x000001322375A290>
+
+    def test_st04_normal_images_score_like_real(normal_pipe, clip):
+        ims = [_gen(normal_pipe, s) for s in range(8)]
+>       s = clip(ims, PROMPT_NORMAL)
+
+tests\test_system_e2e.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+images = [<PIL.Image.Image image mode=RGB size=512x512 at 0x1322377A5F0>, <PIL.Image.Image image mode=RGB size=512x512 at 0x132...age image mode=RGB size=512x512 at 0x1322377AE90>, <PIL.Image.Image image mode=RGB size=512x512 at 0x1322377BDC0>, ...]
+prompt = 'a photo of liver, normal healthy liver, uniform echogenicity, smooth homogenous texture, clear liver margins, high quality, highly detailed medical ultrasound image'
+
+    def score(images, prompt):
+        t = processor(text=[prompt], return_tensors="pt", padding=True, truncation=True, max_length=77).to("cuda")
+        te = torch.nn.functional.normalize(sp.features(model.get_text_features(**t)), dim=-1)
+        px = processor(images=images, return_tensors="pt").to("cuda")
+        ie = torch.nn.functional.normalize(sp.features(model.get_image_features(**px)), dim=-1)
+>       return (100 * (ie @ te.T).squeeze(-1).clamp(min=0)).cpu().numpy()
+E       RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead.
+
+tests\test_system_e2e.py:28: RuntimeError
+_______________________ test_st05_lora_beats_base_model _______________________
+
+normal_pipe = StableDiffusionPipeline {
+  "_class_name": "StableDiffusionPipeline",
+  "_diffusers_version": "0.37.1",
+  "_name_or_pa... ],
+  "unet": [
+    "diffusers",
+    "UNet2DConditionModel"
+  ],
+  "vae": [
+    "diffusers",
+    "AutoencoderKL"
+  ]
+}
+
+clip = <function clip.<locals>.score at 0x000001322375A290>
+
+    def test_st05_lora_beats_base_model(normal_pipe, clip):
+>       lora = clip([_gen(normal_pipe, s) for s in range(4)], PROMPT_NORMAL).mean()
+
+tests\test_system_e2e.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+images = [<PIL.Image.Image image mode=RGB size=512x512 at 0x1338902F6A0>, <PIL.Image.Image image mode=RGB size=512x512 at 0x133...ge.Image image mode=RGB size=512x512 at 0x1338902F5E0>, <PIL.Image.Image image mode=RGB size=512x512 at 0x1338902F310>]
+prompt = 'a photo of liver, normal healthy liver, uniform echogenicity, smooth homogenous texture, clear liver margins, high quality, highly detailed medical ultrasound image'
+
+    def score(images, prompt):
+        t = processor(text=[prompt], return_tensors="pt", padding=True, truncation=True, max_length=77).to("cuda")
+        te = torch.nn.functional.normalize(sp.features(model.get_text_features(**t)), dim=-1)
+        px = processor(images=images, return_tensors="pt").to("cuda")
+        ie = torch.nn.functional.normalize(sp.features(model.get_image_features(**px)), dim=-1)
+>       return (100 * (ie @ te.T).squeeze(-1).clamp(min=0)).cpu().numpy()
+E       RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead.
+
+tests\test_system_e2e.py:28: RuntimeError
+_____________________ test_st06_sd35_dit_hemorrhage_model _____________________
+
+clip = <function clip.<locals>.score at 0x000001322375A290>
+tmp_path = WindowsPath('C:/Users/AlanLab/AppData/Local/Temp/pytest-of-AlanLab/pytest-2/test_st06_sd35_dit_hemorrhage_0')
+
+    def test_st06_sd35_dit_hemorrhage_model(clip, tmp_path):
+        sys.path.insert(0, os.path.join(LIVER, "dit_sd35"))
+        argv, sys.argv = sys.argv, sys.argv[:1]
+        try:
+            import eval_sd35
+        finally:
+            sys.argv = argv
+        g = eval_sd35.Generator()
+        g.set_lora(1000)
+        g.run(str(tmp_path), range(4))
+        ims = [Image.open(tmp_path / f"seed_{i:04d}.png").convert("RGB") for i in range(4)]
+        assert all(im.size == (512, 512) for im in ims)
+>       s = clip(ims, eval_sd35.PROMPT)
+
+tests\test_system_e2e.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+images = [<PIL.Image.Image image mode=RGB size=512x512 at 0x1322377B040>, <PIL.Image.Image image mode=RGB size=512x512 at 0x132...ge.Image image mode=RGB size=512x512 at 0x1322377A440>, <PIL.Image.Image image mode=RGB size=512x512 at 0x1322377A920>]
+prompt = "a photo of liver, right upper quadrant FAST ultrasound, positive FAST, hemoperitoneum, anechoic free fluid in Morison's pouch between liver and kidney, highly detailed medical ultrasound image"
+
+    def score(images, prompt):
+        t = processor(text=[prompt], return_tensors="pt", padding=True, truncation=True, max_length=77).to("cuda")
+        te = torch.nn.functional.normalize(sp.features(model.get_text_features(**t)), dim=-1)
+        px = processor(images=images, return_tensors="pt").to("cuda")
+        ie = torch.nn.functional.normalize(sp.features(model.get_image_features(**px)), dim=-1)
+>       return (100 * (ie @ te.T).squeeze(-1).clamp(min=0)).cpu().numpy()
+E       RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead.
+
+tests\test_system_e2e.py:28: RuntimeError
+---------------------------- Captured stdout call -----------------------------
+  C:\Users\AlanLab\AppData\Local\Temp\pytest-of-AlanLab\pytest-2\test_st06_sd35_dit_hemorrhage_0: 4/4
+---------------------------- Captured stderr call -----------------------------
+Loading pipeline components...:   0%|          | 0/9 [00:00<?, ?it/s]Loading pipeline components...:  11%|█         | 1/9 [00:01<00:10,  1.37s/it]Loading pipeline components...:  44%|████▍     | 4/9 [00:01<00:01,  2.78it/s]
+Loading weights:   0%|          | 0/517 [00:00<?, ?it/s][A
+Loading weights:  36%|███▌      | 185/517 [00:00<00:00, 1847.31it/s][A
+Loading weights:  72%|███████▏  | 370/517 [00:00<00:00, 1777.03it/s][ALoading weights: 100%|██████████| 517/517 [00:00<00:00, 1794.40it/s]
+Loading pipeline components...:  56%|█████▌    | 5/9 [00:02<00:02,  1.94it/s]Loading pipeline components...:  78%|███████▊  | 7/9 [00:02<00:00,  3.05it/s]
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s][ALoading weights: 100%|██████████| 197/197 [00:00<00:00, 2689.86it/s]
+Loading pipeline components...:  89%|████████▉ | 8/9 [00:03<00:00,  3.29it/s]
+Loading weights:   0%|          | 0/219 [00:00<?, ?it/s][A
+Loading weights:   7%|▋         | 16/219 [00:00<00:01, 135.02it/s][A
+Loading weights:  14%|█▍        | 31/219 [00:00<00:01, 142.23it/s][A
+Loading weights:  21%|██        | 46/219 [00:00<00:01, 140.03it/s][A
+Loading weights:  28%|██▊       | 61/219 [00:00<00:01, 141.45it/s][A
+Loading weights:  35%|███▍      | 76/219 [00:00<00:01, 130.15it/s][A
+Loading weights:  42%|████▏     | 93/219 [00:00<00:00, 140.62it/s][A
+Loading weights:  49%|████▉     | 108/219 [00:00<00:00, 123.08it/s][A
+Loading weights:  58%|█████▊    | 126/219 [00:00<00:00, 133.84it/s][A
+Loading weights:  65%|██████▍   | 142/219 [00:01<00:00, 132.35it/s][A
+Loading weights:  71%|███████   | 156/219 [00:01<00:00, 132.37it/s][A
+Loading weights:  78%|███████▊  | 170/219 [00:01<00:00, 133.84it/s][A
+Loading weights:  84%|████████▍ | 184/219 [00:01<00:00, 130.53it/s][A
+Loading weights:  92%|█████████▏| 202/219 [00:01<00:00, 140.61it/s][A
+Loading weights: 100%|██████████| 219/219 [00:01<00:00, 131.94it/s][ALoading weights: 100%|██████████| 219/219 [00:01<00:00, 133.70it/s]
+Loading pipeline components...: 100%|██████████| 9/9 [00:06<00:00,  1.15s/it]Loading pipeline components...: 100%|██████████| 9/9 [00:06<00:00,  1.35it/s]
+No LoRA keys associated to NoneType found with the prefix='text_encoder'. This is safe to ignore if LoRA state dict didn't originally have any NoneType related params. You can also try specifying `prefix=None` to resolve the warning. Otherwise, open an issue if you think it's unexpected: https://github.com/huggingface/diffusers/issues/new
+No LoRA keys associated to NoneType found with the prefix='text_encoder_2'. This is safe to ignore if LoRA state dict didn't originally have any NoneType related params. You can also try specifying `prefix=None` to resolve the warning. Otherwise, open an issue if you think it's unexpected: https://github.com/huggingface/diffusers/issues/new
+------------------------------ Captured log call ------------------------------
+WARNING  diffusers.loaders.lora_base:lora_base.py:426 No LoRA keys associated to NoneType found with the prefix='text_encoder'. This is safe to ignore if LoRA state dict didn't originally have any NoneType related params. You can also try specifying `prefix=None` to resolve the warning. Otherwise, open an issue if you think it's unexpected: https://github.com/huggingface/diffusers/issues/new
+WARNING  diffusers.loaders.lora_base:lora_base.py:426 No LoRA keys associated to NoneType found with the prefix='text_encoder_2'. This is safe to ignore if LoRA state dict didn't originally have any NoneType related params. You can also try specifying `prefix=None` to resolve the warning. Otherwise, open an issue if you think it's unexpected: https://github.com/huggingface/diffusers/issues/new
+============================== warnings summary ===============================
+..\..\..\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/test_system_e2e.py::test_st01_normal_model_generates_512_grayscale
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/test_system_e2e.py::test_st01_normal_model_generates_512_grayscale
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/test_system_e2e.py::test_st01_normal_model_generates_512_grayscale
+tests/test_system_e2e.py::test_st06_sd35_dit_hemorrhage_model
+tests/test_system_e2e.py::test_st06_sd35_dit_hemorrhage_model
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\transformers\models\clip\tokenization_clip.py:79: DeprecationWarning: Deprecated in 0.9.0: BPE.__init__ will not create from files anymore, try `BPE.from_file` instead
+    BPE(
+
+tests/test_system_e2e.py: 17 warnings
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\diffusers\schedulers\scheduling_dpmsolver_multistep.py:438: DeprecationWarning: __array__ implementation doesn't accept a copy keyword, so passing copy=False failed. __array__ must implement 'dtype' and 'copy' keyword arguments. To learn more, see the migration guide https://numpy.org/devdocs/numpy_2_0_migration_guide.html#adapting-to-changes-in-the-copy-keyword
+    sigmas = np.array(((1 - self.alphas_cumprod) / self.alphas_cumprod) ** 0.5)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\AlanLab\Downloads\liver\software_testing\reports\junit_system.xml -
+=========================== short test summary info ===========================
+FAILED tests/test_system_e2e.py::test_st04_normal_images_score_like_real - Ru...
+FAILED tests/test_system_e2e.py::test_st05_lora_beats_base_model - RuntimeErr...
+FAILED tests/test_system_e2e.py::test_st06_sd35_dit_hemorrhage_model - Runtim...
+============ 3 failed, 3 passed, 23 warnings in 104.39s (0:01:44) =============
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

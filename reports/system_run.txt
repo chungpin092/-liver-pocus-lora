@@ -1,0 +1,41 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.20, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\AlanLab\Miniconda3\envs\pocus\python.exe
+rootdir: C:\Users\AlanLab\Downloads\liver\software_testing
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 6 items
+
+tests/test_system_e2e.py::test_st01_normal_model_generates_512_grayscale PASSED [ 16%]
+tests/test_system_e2e.py::test_st02_same_seed_is_reproducible PASSED     [ 33%]
+tests/test_system_e2e.py::test_st03_different_seeds_differ PASSED        [ 50%]
+tests/test_system_e2e.py::test_st04_normal_images_score_like_real PASSED [ 66%]
+tests/test_system_e2e.py::test_st05_lora_beats_base_model PASSED         [ 83%]
+tests/test_system_e2e.py::test_st06_sd35_dit_hemorrhage_model PASSED     [100%]
+
+============================== warnings summary ===============================
+..\..\..\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/test_system_e2e.py::test_st01_normal_model_generates_512_grayscale
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/test_system_e2e.py::test_st01_normal_model_generates_512_grayscale
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/test_system_e2e.py::test_st01_normal_model_generates_512_grayscale
+tests/test_system_e2e.py::test_st06_sd35_dit_hemorrhage_model
+tests/test_system_e2e.py::test_st06_sd35_dit_hemorrhage_model
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\transformers\models\clip\tokenization_clip.py:79: DeprecationWarning: Deprecated in 0.9.0: BPE.__init__ will not create from files anymore, try `BPE.from_file` instead
+    BPE(
+
+tests/test_system_e2e.py: 21 warnings
+  C:\Users\AlanLab\Miniconda3\envs\pocus\lib\site-packages\diffusers\schedulers\scheduling_dpmsolver_multistep.py:438: DeprecationWarning: __array__ implementation doesn't accept a copy keyword, so passing copy=False failed. __array__ must implement 'dtype' and 'copy' keyword arguments. To learn more, see the migration guide https://numpy.org/devdocs/numpy_2_0_migration_guide.html#adapting-to-changes-in-the-copy-keyword
+    sigmas = np.array(((1 - self.alphas_cumprod) / self.alphas_cumprod) ** 0.5)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\AlanLab\Downloads\liver\software_testing\reports\junit_system.xml -
+================= 6 passed, 27 warnings in 111.31s (0:01:51) ==================
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install dependencies (CPU only)
+        run: |
+          pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy scipy pillow safetensors huggingface_hub transformers pytest pytest-cov ruff bandit
+      - name: Static analysis - ruff
+        run: ruff check . --select E,F,W,B,SIM,UP --line-length 120 --exit-zero --output-format github
+      - name: Static analysis - bandit
+        run: bandit -r . -x ./tests -ll --exit-zero
+      - name: Unit and integration tests (no GPU, no local data)
+        run: pytest -m "not gpu and not data" -v --junitxml=reports/junit.xml --cov=evaluation --cov-report=term
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: reports/

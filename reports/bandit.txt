@@ -1,0 +1,111 @@
+Run started:2026-12-22 04:52:58.624802+00:00
+
+Test results:
+>> Issue: [B615:huggingface_unsafe_download] Unsafe Hugging Face Hub download without revision pinning in from_pretrained()
+   Severity: Medium   Confidence: High
+   CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
+   Location: .\compute_clip_score.py:14:8
+13	device = "cuda" if torch.cuda.is_available() else "cpu"
+14	model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32", use_safetensors=True).to(device)
+15	processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
+
+--------------------------------------------------
+>> Issue: [B615:huggingface_unsafe_download] Unsafe Hugging Face Hub download without revision pinning in from_pretrained()
+   Severity: Medium   Confidence: High
+   CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
+   Location: .\compute_clip_score.py:15:12
+14	model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32", use_safetensors=True).to(device)
+15	processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
+16	
+
+--------------------------------------------------
+>> Issue: [B615:huggingface_unsafe_download] Unsafe Hugging Face Hub download without revision pinning in from_pretrained()
+   Severity: Medium   Confidence: High
+   CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
+   Location: .\compute_medical_clip_score.py:17:8
+16	# Wait, let's use the standard loading. If it fails with CVE error we can handle it, but huggingface-hub will usually download whatever is available.
+17	model = CLIPModel.from_pretrained("flaviagiammarino/pubmed-clip-vit-base-patch32", use_safetensors=True).to(device)
+18	processor = CLIPProcessor.from_pretrained("flaviagiammarino/pubmed-clip-vit-base-patch32")
+
+--------------------------------------------------
+>> Issue: [B615:huggingface_unsafe_download] Unsafe Hugging Face Hub download without revision pinning in from_pretrained()
+   Severity: Medium   Confidence: High
+   CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
+   Location: .\compute_medical_clip_score.py:18:12
+17	model = CLIPModel.from_pretrained("flaviagiammarino/pubmed-clip-vit-base-patch32", use_safetensors=True).to(device)
+18	processor = CLIPProcessor.from_pretrained("flaviagiammarino/pubmed-clip-vit-base-patch32")
+19	
+
+--------------------------------------------------
+>> Issue: [B615:huggingface_unsafe_download] Unsafe Hugging Face Hub download without revision pinning in from_pretrained()
+   Severity: Medium   Confidence: High
+   CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
+   Location: .\evaluation\score_pubmedclip.py:24:16
+23	def load_clip():
+24	    processor = CLIPProcessor.from_pretrained(CLIP_MODEL)
+25	    model = CLIPModel(CLIPConfig.from_pretrained(CLIP_MODEL))
+
+--------------------------------------------------
+>> Issue: [B615:huggingface_unsafe_download] Unsafe Hugging Face Hub download without revision pinning in from_pretrained()
+   Severity: Medium   Confidence: High
+   CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
+   Location: .\evaluation\score_pubmedclip.py:25:22
+24	    processor = CLIPProcessor.from_pretrained(CLIP_MODEL)
+25	    model = CLIPModel(CLIPConfig.from_pretrained(CLIP_MODEL))
+26	    # main branch only ships pytorch_model.bin, which transformers refuses to load with torch<2.6;
+
+--------------------------------------------------
+>> Issue: [B615:huggingface_unsafe_download] Unsafe Hugging Face Hub download without revision pinning in hf_hub_download()
+   Severity: Medium   Confidence: High
+   CWE: CWE-494 (https://cwe.mitre.org/data/definitions/494.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b615_huggingface_unsafe_download.html
+   Location: .\evaluation\score_pubmedclip.py:28:9
+27	    # the Hub's auto-converted safetensors lives on refs/pr/2
+28	    st = hf_hub_download(CLIP_MODEL, "model.safetensors", revision="refs/pr/2")
+29	    missing, _ = model.load_state_dict(load_file(st), strict=False)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: .\evaluation\score_pubmedclip.py:30:4
+29	    missing, _ = model.load_state_dict(load_file(st), strict=False)
+30	    assert not [k for k in missing if "position_ids" not in k], missing
+31	    return processor, model.to("cuda").eval()
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: .\evaluation\score_pubmedclip.py:49:16
+48	    if args.sample:
+49	        files = random.Random(42).sample(files, min(args.sample, len(files)))
+50	
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 179
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 2
+		Medium: 7
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 0
+		High: 9
+Files skipped (0):
